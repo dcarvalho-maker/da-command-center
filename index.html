@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D&A Command Center — Projets David & Anthony</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f0f7f2;
+  --bg-sidebar: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f8fdf9;
+  --bg-body: #eef5f0;
+  --green-50: #edfcf2;
+  --green-100: #d3f9e0;
+  --green-200: #a9f1c5;
+  --green-400: #4ade80;
+  --green-500: #22c55e;
+  --green-600: #16a34a;
+  --green-700: #15803d;
+  --orange-400: #fb923c;
+  --orange-500: #f97316;
+  --red-400: #f87171;
+  --red-500: #ef4444;
+  --blue-400: #60a5fa;
+  --blue-500: #3b82f6;
+  --purple-400: #c084fc;
+  --purple-500: #a855f7;
+  --cyan-400: #22d3ee;
+  --cyan-500: #06b6d4;
+  --text-dark: #1a2e23;
+  --text-primary: #2d4a37;
+  --text-secondary: #6b8f7b;
+  --text-muted: #9bb5a8;
+  --border: #e2ede6;
+  --border-light: #eef5f0;
+  --shadow-sm: 0 1px 3px rgba(22,63,42,0.06);
+  --shadow-md: 0 4px 16px rgba(22,63,42,0.08);
+  --shadow-lg: 0 8px 32px rgba(22,63,42,0.1);
+  --shadow-card: 0 2px 12px rgba(22,63,42,0.06);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--green-200); border-radius: 3px; }
+
+.mono { font-family: 'JetBrains Mono', monospace; }
+
+/* Layout */
+.app-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr 300px;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: 240px;
+  z-index: 100;
+  padding: 28px 16px 16px;
+}
+
+.sidebar-logo {
+  padding: 0 12px 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sidebar-logo h1 {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-dark);
+  letter-spacing: -0.5px;
+}
+
+.logo-accent { color: var(--green-500); }
+
+.sidebar-nav { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 16px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  position: relative;
+}
+
+.nav-item:hover { background: var(--green-50); color: var(--text-primary); }
+.nav-item.active {
+  background: var(--green-500);
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(34,197,94,0.3);
+}
+
+.nav-item svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+.nav-badge {
+  margin-left: auto;
+  background: var(--orange-500);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  min-width: 22px;
+  text-align: center;
+}
+
+.nav-item.active .nav-badge { background: white; color: var(--green-600); }
+
+.sidebar-promo {
+  margin-top: auto;
+  background: linear-gradient(135deg, var(--green-50), #e0f7e9);
+  border-radius: var(--radius);
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.sidebar-promo h4 { font-size: 14px; font-weight: 700; color: var(--text-dark); margin-bottom: 6px; }
+.sidebar-promo p { font-size: 12px; color: var(--text-secondary); line-height: 1.4; }
+.sidebar-promo-icon { position: absolute; right: -8px; bottom: -8px; font-size: 48px; opacity: 0.15; }
+
+.sidebar-bottom {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Main */
+.main-content {
+  grid-column: 2;
+  margin-left: 240px;
+  padding: 32px;
+  min-height: 100vh;
+}
+
+.page-greeting { margin-bottom: 28px; }
+.page-greeting h2 { font-size: 26px; font-weight: 800; color: var(--text-dark); margin-bottom: 4px; }
+.page-greeting .greeting-sub { font-size: 14px; color: var(--text-secondary); }
+.pro-badge {
+  display: inline-block;
+  background: var(--green-500);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  margin-left: 8px;
+  vertical-align: super;
+}
+
+/* Section */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  margin-top: 32px;
+}
+
+.section-header:first-child { margin-top: 0; }
+
+.section-title { font-size: 18px; font-weight: 700; color: var(--text-dark); }
+
+.section-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+
+.btn-green { background: var(--green-500); color: white; box-shadow: 0 4px 12px rgba(34,197,94,0.3); }
+.btn-green:hover { background: var(--green-600); transform: translateY(-1px); }
+.btn-outline { background: white; color: var(--text-secondary); border: 1px solid var(--border); }
+.btn-outline:hover { background: var(--green-50); color: var(--green-600); border-color: var(--green-200); }
+.btn-sm { padding: 6px 14px; font-size: 12px; }
+
+.view-all { font-size: 13px; font-weight: 600; color: var(--green-600); cursor: pointer; }
+.view-all:hover { color: var(--green-700); }
+
+/* Project Cards */
+.project-cards-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.project-card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-card);
+}
+
+.project-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+
+.project-card-cover {
+  height: 130px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cover-icon {
+  font-size: 36px;
+  color: white;
+  background: rgba(255,255,255,0.2);
+  width: 56px; height: 56px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+}
+
+.project-card-body { padding: 14px 16px 16px; }
+.project-card-name { font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 2px; }
+.project-card-meta { font-size: 12px; color: var(--text-muted); }
+
+.project-card-stats {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-light);
+}
+
+.project-card-stat { font-size: 11px; color: var(--text-secondary); display: flex; align-items: center; gap: 4px; }
+.project-card-stat strong { font-weight: 700; color: var(--text-dark); }
+
+.status-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  position: absolute;
+  top: 12px; right: 12px;
+  border: 2px solid white;
+}
+
+/* Matrix */
+.matrix-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.matrix-quadrant {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 18px;
+  min-height: 200px;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s;
+}
+
+.matrix-quadrant.drag-over { background: var(--green-50); box-shadow: inset 0 0 0 2px var(--green-400); }
+
+.matrix-q-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.matrix-q-label { display: flex; align-items: center; gap: 8px; }
+.matrix-q-icon { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.matrix-q-title { font-size: 13px; font-weight: 700; }
+.matrix-q-sub { font-size: 11px; color: var(--text-muted); }
+.matrix-count { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; background: var(--bg); padding: 3px 10px; border-radius: var(--radius-full); color: var(--text-secondary); }
+
+.task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  cursor: grab;
+  transition: all 0.15s;
+  border: 1px solid transparent;
+}
+
+.task-item:hover { background: var(--bg-card); border-color: var(--border); box-shadow: var(--shadow-sm); }
+.task-item.dragging { opacity: 0.4; }
+
+.task-checkbox {
+  width: 18px; height: 18px;
+  border-radius: 6px;
+  border: 2px solid var(--border);
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 1px;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.task-checkbox:hover { border-color: var(--green-400); background: var(--green-50); }
+
+.task-text { font-size: 13px; line-height: 1.4; color: var(--text-primary); flex: 1; }
+
+.task-project-tag {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  display: inline-block;
+  margin-bottom: 4px;
+}
+
+.task-due { font-size: 11px; color: var(--text-muted); margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+
+/* Bottom Grid */
+.bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.info-card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow-card);
+}
+
+.info-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.info-card-title { font-size: 16px; font-weight: 700; color: var(--text-dark); }
+.info-card-sub { font-size: 12px; color: var(--text-muted); }
+
+/* ROI Items */
+.roi-item { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border-light); }
+.roi-item:last-child { border-bottom: none; }
+.roi-thumb { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.roi-info { flex: 1; }
+.roi-name { font-size: 14px; font-weight: 600; color: var(--text-dark); }
+.roi-sub { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+.roi-value { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; }
+.roi-arrow { width: 28px; height: 28px; border-radius: 50%; background: var(--green-50); display: flex; align-items: center; justify-content: center; color: var(--green-600); cursor: pointer; transition: all 0.15s; }
+.roi-arrow:hover { background: var(--green-100); }
+
+/* Donut */
+.donut-container { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.donut-chart { position: relative; width: 140px; height: 140px; }
+.donut-chart svg { transform: rotate(-90deg); }
+.donut-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; color: var(--green-600); }
+.donut-legend { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.donut-legend-item { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--text-secondary); }
+.donut-legend-item .label { display: flex; align-items: center; gap: 8px; }
+.donut-legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+.donut-legend-item .value { font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--text-dark); }
+
+/* Right Panel */
+.right-panel {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  width: 300px;
+  background: var(--bg-sidebar);
+  border-left: 1px solid var(--border);
+  padding: 28px 20px;
+  overflow-y: auto;
+  z-index: 90;
+}
+
+.user-profile { display: flex; align-items: center; gap: 12px; padding-bottom: 24px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+.user-avatar { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: white; }
+.user-name { font-size: 15px; font-weight: 700; color: var(--text-dark); }
+.user-role { font-size: 12px; color: var(--text-muted); }
+
+/* Calendar */
+.calendar-section { margin-bottom: 28px; }
+.calendar-month-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.calendar-month { font-size: 16px; font-weight: 700; color: var(--text-dark); }
+.calendar-month span { color: var(--text-muted); font-weight: 400; }
+.calendar-nav { display: flex; gap: 4px; }
+.calendar-nav-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border); background: white; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); transition: all 0.15s; font-size: 14px; }
+.calendar-nav-btn:hover { background: var(--green-50); border-color: var(--green-200); }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.calendar-day-header { font-size: 11px; font-weight: 600; color: var(--text-muted); padding: 6px 0; }
+.calendar-day { font-size: 13px; padding: 7px 0; border-radius: 8px; cursor: pointer; transition: all 0.1s; color: var(--text-primary); position: relative; }
+.calendar-day:hover { background: var(--green-50); }
+.calendar-day.today { background: var(--green-500); color: white; font-weight: 700; }
+.calendar-day.other-month { color: var(--text-muted); }
+.calendar-day.has-event::after { content: ''; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; background: var(--green-500); }
+.calendar-day.today.has-event::after { background: white; }
+
+/* Activity */
+.activity-section { margin-bottom: 24px; }
+.activity-section-title { font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+.activity-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border-light); cursor: pointer; transition: all 0.1s; }
+.activity-item:last-child { border-bottom: none; }
+.activity-item:hover { opacity: 0.8; }
+.activity-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.activity-info { flex: 1; }
+.activity-name { font-size: 13px; font-weight: 600; color: var(--text-dark); }
+.activity-time { font-size: 11px; color: var(--text-muted); }
+.activity-arrow { color: var(--text-muted); font-size: 16px; }
+
+/* Upcoming */
+.upcoming-item { padding: 10px 0; border-bottom: 1px solid var(--border-light); }
+.upcoming-item:last-child { border-bottom: none; }
+.upcoming-date { font-size: 11px; font-weight: 600; color: var(--orange-500); margin-bottom: 4px; }
+.upcoming-text { font-size: 13px; color: var(--text-primary); line-height: 1.4; }
+
+/* Docs */
+.doc-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: var(--bg-card); border-radius: var(--radius-sm); box-shadow: var(--shadow-sm); transition: all 0.15s; cursor: pointer; margin-bottom: 8px; }
+.doc-item:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.doc-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.doc-info { flex: 1; }
+.doc-name { font-size: 14px; font-weight: 600; color: var(--text-dark); }
+.doc-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+/* Watch */
+.watch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.watch-card { background: var(--bg-card); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow-card); transition: all 0.2s; }
+.watch-card:hover { box-shadow: var(--shadow-md); }
+
+/* Briefing */
+.briefing-hero {
+  background: linear-gradient(135deg, #dcfce7 0%, #d1fae5 50%, #a7f3d0 100%);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.briefing-hero::after { content: '\2600\FE0F'; position: absolute; right: 32px; top: 50%; transform: translateY(-50%); font-size: 56px; opacity: 0.3; }
+.briefing-hero h2 { font-size: 24px; font-weight: 800; color: var(--green-700); margin-bottom: 4px; }
+.briefing-hero .date { font-size: 13px; color: var(--green-600); margin-bottom: 12px; }
+.briefing-hero p { font-size: 14px; color: var(--text-primary); line-height: 1.6; }
+
+.briefing-section { background: var(--bg-card); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow-card); margin-bottom: 16px; }
+.briefing-section-title { font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.briefing-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border-light); }
+.briefing-item:last-child { border-bottom: none; }
+.briefing-priority-bar { width: 4px; min-height: 36px; border-radius: 2px; flex-shrink: 0; }
+
+/* Toggle */
+.toggle { width: 40px; height: 22px; border-radius: 11px; cursor: pointer; position: relative; transition: background 0.2s; flex-shrink: 0; }
+.toggle.on { background: var(--green-500); }
+.toggle.off { background: var(--border); }
+.toggle::after { content: ''; position: absolute; width: 18px; height: 18px; background: white; border-radius: 50%; top: 2px; left: 2px; transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
+.toggle.on::after { transform: translateX(18px); }
+
+/* Status */
+.status-badge { font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: var(--radius-full); }
+.status-active { background: #dcfce7; color: var(--green-700); }
+.status-paused { background: #fff7ed; color: #c2410c; }
+.status-planning { background: #dbeafe; color: #1d4ed8; }
+.status-critical { background: #fee2e2; color: #b91c1c; }
+
+.alert-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.alert-critical { background: var(--red-500); }
+.alert-warning { background: var(--orange-500); }
+.alert-info { background: var(--blue-500); }
+
+.color-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+/* KPI */
+.kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 24px; }
+.kpi-card { background: var(--bg-card); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow-card); transition: all 0.2s; }
+.kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 6px; }
+.kpi-value { font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 700; color: var(--text-dark); }
+
+/* ROI Table */
+.roi-table-card { background: var(--bg-card); border-radius: var(--radius); box-shadow: var(--shadow-card); overflow: hidden; }
+.roi-table { width: 100%; border-collapse: collapse; }
+.roi-table th { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); text-align: left; padding: 14px 16px; background: var(--bg); font-weight: 600; border-bottom: 1px solid var(--border); }
+.roi-table td { padding: 14px 16px; font-size: 13px; border-bottom: 1px solid var(--border-light); color: var(--text-primary); }
+.roi-table tr:hover td { background: var(--green-50); }
+.roi-bar-bg { height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; min-width: 100px; }
+.roi-bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+
+/* Modal */
+.modal-overlay { position: fixed; inset: 0; background: rgba(26,46,35,0.4); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; z-index: 1000; animation: fadeIn 0.15s; }
+.modal-content { background: white; border-radius: var(--radius-lg); padding: 32px; width: 90%; max-width: 480px; max-height: 85vh; overflow-y: auto; box-shadow: 0 24px 64px rgba(22,63,42,0.2); animation: slideUp 0.2s; }
+.modal-title { font-size: 20px; font-weight: 700; color: var(--text-dark); }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+@keyframes slideUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+/* Auth */
+.auth-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 50%, #d1fae5 100%); }
+.auth-card { background: white; border-radius: var(--radius-lg); padding: 48px; width: 90%; max-width: 400px; text-align: center; box-shadow: var(--shadow-lg); }
+.auth-card h1 { font-size: 28px; font-weight: 800; color: var(--text-dark); margin-bottom: 4px; }
+.auth-card .subtitle { font-size: 14px; color: var(--text-secondary); margin-bottom: 32px; }
+
+/* Forms */
+input, textarea, select { background: var(--bg); border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; color: var(--text-primary); font-size: 13px; font-family: 'Plus Jakarta Sans', sans-serif; width: 100%; outline: none; transition: all 0.15s; }
+input:focus, textarea:focus, select:focus { border-color: var(--green-400); box-shadow: 0 0 0 3px rgba(34,197,94,0.12); }
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+.pulse { animation: pulse 2s infinite; }
+
+@media (max-width: 1200px) {
+  .app-layout { grid-template-columns: 240px 1fr; }
+  .right-panel { display: none; }
+}
+
+@media (max-width: 768px) {
+  .app-layout { grid-template-columns: 1fr; }
+  .sidebar { transform: translateX(-100%); }
+  .main-content { margin-left: 0; padding: 20px; }
+  .project-cards-row { grid-template-columns: 1fr 1fr; }
+  .matrix-container { grid-template-columns: 1fr; }
+  .bottom-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useCallback } = React;
+
+const STORAGE_KEY = 'da_command_center';
+
+const GRADIENTS = {
+  'half': 'linear-gradient(135deg, #667eea, #764ba2)',
+  'factory-s2': 'linear-gradient(135deg, #f093fb, #f5576c)',
+  'pit-lane': 'linear-gradient(135deg, #4facfe, #00f2fe)',
+  'shield': 'linear-gradient(135deg, #43e97b, #38f9d7)',
+  'bet-btp': 'linear-gradient(135deg, #fa709a, #fee140)',
+  'unofficial': 'linear-gradient(135deg, #a18cd1, #fbc2eb)',
+};
+
+const PICONS = { 'half':'🤖','factory-s2':'🏭','pit-lane':'🏎️','shield':'🛡️','bet-btp':'🏗️','unofficial':'⚙️' };
+
+const DEFAULT_PROJECTS = [
+  { id:'half', name:'HALF', desc:'Plateforme robotique modulaire open source', color:'#667eea', status:'active', investissement:85000, revenus:12000, roiTarget:500000 },
+  { id:'factory-s2', name:'Factory Unit S2', desc:'Production prototypes, scaling capacité', color:'#f5576c', status:'active', investissement:45000, revenus:68000, roiTarget:120000 },
+  { id:'pit-lane', name:'PIT-LANE', desc:'Workflow AI standards industriels', color:'#4facfe', status:'active', investissement:25000, revenus:0, roiTarget:200000 },
+  { id:'shield', name:'Shield', desc:'Imagerie médicale secteurs sensibles', color:'#43e97b', status:'planning', investissement:15000, revenus:0, roiTarget:350000 },
+  { id:'bet-btp', name:"Bureau d'Étude BTP", desc:'Conception et suivi chantiers', color:'#fa709a', status:'active', investissement:30000, revenus:52000, roiTarget:150000 },
+  { id:'unofficial', name:'Unofficial Machines', desc:'R&D machines non conventionnelles', color:'#a18cd1', status:'planning', investissement:10000, revenus:0, roiTarget:100000 },
+];
+
+const DEFAULT_TASKS = [
+  { id:'t1', text:'Finaliser pitch deck HALF pour round seed', project:'half', quadrant:'q1', done:false, dueDate:'2026-04-18' },
+  { id:'t2', text:'Follow-up Axeleo investissement', project:'half', quadrant:'q1', done:false, dueDate:'2026-04-16' },
+  { id:'t3', text:'Cahier des charges PIT-LANE v1', project:'pit-lane', quadrant:'q2', done:false, dueDate:'2026-04-25' },
+  { id:'t4', text:'Recrutement technicien CNC', project:'factory-s2', quadrant:'q2', done:false, dueDate:'2026-05-01' },
+  { id:'t5', text:'Veille réglementaire dispositifs médicaux', project:'shield', quadrant:'q2', done:false, dueDate:'2026-04-30' },
+  { id:'t6', text:'Répondre devis Résidence Vert', project:'bet-btp', quadrant:'q1', done:false, dueDate:'2026-04-15' },
+  { id:'t7', text:'Commander composants proto v0.2', project:'unofficial', quadrant:'q3', done:false, dueDate:'2026-04-20' },
+  { id:'t8', text:'Documentation technique HALF', project:'half', quadrant:'q3', done:false, dueDate:'2026-05-10' },
+  { id:'t9', text:'Benchmark concurrents imagerie IA', project:'shield', quadrant:'q4', done:false, dueDate:'2026-05-15' },
+  { id:'t10', text:'Facturation mars Factory Unit', project:'factory-s2', quadrant:'q1', done:false, dueDate:'2026-04-15' },
+  { id:'t11', text:'Roadmap AI workflow PIT-LANE', project:'pit-lane', quadrant:'q2', done:false, dueDate:'2026-04-28' },
+  { id:'t12', text:'Call partenaire industriel', project:'unofficial', quadrant:'q3', done:false, dueDate:'2026-04-22' },
+];
+
+const DEFAULT_DOCS = [
+  { id:'d1', name:'HALF One-Pager Investisseur.pdf', project:'half', type:'pdf', date:'2026-04-10', size:'204 KB' },
+  { id:'d2', name:'CR Réunion Axeleo.docx', project:'half', type:'docx', date:'2026-04-03', size:'45 KB' },
+  { id:'d3', name:'Devis Résidence Vert.pdf', project:'bet-btp', type:'pdf', date:'2026-04-08', size:'320 KB' },
+  { id:'d4', name:'Specs PIT-LANE v0.pdf', project:'pit-lane', type:'pdf', date:'2026-03-28', size:'1.2 MB' },
+  { id:'d5', name:'Business Plan Shield.xlsx', project:'shield', type:'xlsx', date:'2026-03-15', size:'89 KB' },
+  { id:'d6', name:'Planning production S2.xlsx', project:'factory-s2', type:'xlsx', date:'2026-04-01', size:'156 KB' },
+];
+
+const DEFAULT_WATCHES = [
+  { id:'w1', project:'half', type:'web', topic:'Robotique mobile open source', active:true, alerts:[
+    { text:'Nouveau framework ROS2 Jazzy — compatibilité à vérifier', date:'2026-04-13', severity:'info' },
+    { text:'Boston Dynamics lance API développeur', date:'2026-04-11', severity:'warning' },
+  ]},
+  { id:'w2', project:'shield', type:'web', topic:'Réglementation IA médicale EU', active:true, alerts:[
+    { text:'EU AI Act — nouvelles guidelines santé publiées', date:'2026-04-12', severity:'critical' },
+  ]},
+  { id:'w3', project:'pit-lane', type:'web', topic:'Workflow automation industriel', active:true, alerts:[] },
+  { id:'w4', project:'factory-s2', type:'deadline', topic:'Deadlines production & livraison', active:true, alerts:[
+    { text:'Livraison client Airbus dans 5 jours', date:'2026-04-19', severity:'warning' },
+  ]},
+  { id:'w5', project:'bet-btp', type:'deadline', topic:'Échéances devis et chantiers', active:true, alerts:[
+    { text:'Devis Résidence Vert expire demain', date:'2026-04-15', severity:'critical' },
+  ]},
+  { id:'w6', project:'unofficial', type:'web', topic:'Machines-outils innovantes', active:false, alerts:[] },
+];
+
+function loadData() { try { const r=localStorage.getItem(STORAGE_KEY); if(r) return JSON.parse(r); } catch(e){} return { projects:DEFAULT_PROJECTS, tasks:DEFAULT_TASKS, docs:DEFAULT_DOCS, watches:DEFAULT_WATCHES }; }
+function saveData(d) { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }
+
+const USERS = [
+  { id:'david', name:'David C.', initials:'DC', color:'#667eea', pass:'david2026', role:'CEO & Innovation' },
+  { id:'anthony', name:'Anthony', initials:'A', color:'#f5576c', pass:'anthony2026', role:'Business Partner' },
+];
+
+const DOC_ICONS = { pdf:'📄', docx:'📝', xlsx:'📊', pptx:'📽️', other:'📎' };
+const DOC_COLORS = { pdf:'#fee2e2', docx:'#dbeafe', xlsx:'#dcfce7', pptx:'#fff7ed', other:'#f3f4f6' };
+const QM = {
+  q1:{ label:'Urgent & Important', sub:'Faire maintenant', icon:'🔴', bg:'#fef2f2', color:'#dc2626' },
+  q2:{ label:'Important', sub:'Planifier', icon:'🔵', bg:'#eff6ff', color:'#2563eb' },
+  q3:{ label:'Urgent', sub:'Déléguer', icon:'🟡', bg:'#fffbeb', color:'#d97706' },
+  q4:{ label:'Ni l\'un ni l\'autre', sub:'Éliminer', icon:'⚪', bg:'#f9fafb', color:'#6b7280' },
+};
+
+const I = {
+  dashboard:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>,
+  matrix:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/><circle cx="7" cy="17" r="2"/></svg>,
+  folder:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>,
+  chart:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>,
+  file:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>,
+  clock:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
+  bell:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>,
+  plus:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+  check:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><polyline points="20 6 9 17 4 12"/></svg>,
+  x:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+  trash:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>,
+  search:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>,
+  settings:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2m0 18v2m-9-11h2m18 0h2m-4.2-5.8 1.4-1.4M4.2 19.8l1.4-1.4M4.2 4.2 5.6 5.6m14.2 14.2-1.4-1.4"/></svg>,
+  logout:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>,
+  download:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>,
+};
+
+function AuthScreen({ onLogin }) {
+  const [sel,setSel]=useState(null);
+  const [pass,setPass]=useState('');
+  const [err,setErr]=useState('');
+  const tryLogin=()=>{const u=USERS.find(x=>x.id===sel);if(u&&pass===u.pass)onLogin(u);else setErr('Mot de passe incorrect');};
+  return(
+    <div className="auth-screen">
+      <div className="auth-card">
+        <h1>D&A<span style={{color:'var(--green-500)'}}>.</span></h1>
+        <div className="subtitle">Command Center — David & Anthony</div>
+        <div style={{display:'flex',gap:12,justifyContent:'center',marginBottom:24}}>
+          {USERS.map(u=>(
+            <div key={u.id} onClick={()=>{setSel(u.id);setErr('');setPass('');}}
+              style={{padding:'16px 24px',borderRadius:16,border:sel===u.id?`2px solid ${u.color}`:'2px solid var(--border)',
+                background:sel===u.id?`${u.color}10`:'var(--bg)',cursor:'pointer',transition:'all 0.15s',textAlign:'center'}}>
+              <div className="user-avatar" style={{background:u.color,margin:'0 auto 8px',width:48,height:48,fontSize:18,borderRadius:14}}>{u.initials}</div>
+              <div style={{fontSize:14,fontWeight:600,color:'var(--text-dark)'}}>{u.name}</div>
+            </div>
+          ))}
+        </div>
+        {sel&&<div style={{animation:'slideUp 0.2s'}}>
+          <input type="password" placeholder="Mot de passe" value={pass}
+            onChange={e=>{setPass(e.target.value);setErr('');}}
+            onKeyDown={e=>{if(e.key==='Enter')tryLogin();}}
+            style={{marginBottom:12,textAlign:'center'}}/>
+          {err&&<div style={{color:'var(--red-500)',fontSize:12,marginBottom:12}}>{err}</div>}
+          <button className="section-action btn-green" style={{width:'100%',justifyContent:'center',padding:'12px 0',fontSize:14,borderRadius:12}} onClick={tryLogin}>Accéder</button>
+          <div style={{marginTop:12,fontSize:11,color:'var(--text-muted)'}}>Mot de passe : prénom + 2026</div>
+        </div>}
+      </div>
+    </div>
+  );
+}
+
+function Modal({title,onClose,children}){
+  return(<div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+    <div className="modal-content">
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:24}}>
+        <div className="modal-title">{title}</div>
+        <div onClick={onClose} style={{cursor:'pointer',color:'var(--text-muted)',width:20}}>{I.x}</div>
+      </div>{children}
+    </div>
+  </div>);
+}
+
+function DonutChart({value,size=140,strokeWidth=12}){
+  const r=(size-strokeWidth)/2;const circ=2*Math.PI*r;const offset=circ-(value/100)*circ;
+  return(<div className="donut-chart" style={{width:size,height:size}}>
+    <svg width={size} height={size}>
+      <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="var(--bg)" strokeWidth={strokeWidth}/>
+      <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="var(--green-500)" strokeWidth={strokeWidth} strokeDasharray={circ} strokeDashoffset={offset} strokeLinecap="round" style={{transition:'stroke-dashoffset 0.8s ease'}}/>
+    </svg>
+    <div className="donut-center">{value}%</div>
+  </div>);
+}
+
+function Calendar({tasks}){
+  const [mo,setMo]=useState(0);
+  const now=new Date();const vd=new Date(now.getFullYear(),now.getMonth()+mo,1);
+  const y=vd.getFullYear(),m=vd.getMonth();
+  const mn=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  const dn=['Lu','Ma','Me','Je','Ve','Sa','Di'];
+  const fd=new Date(y,m,1).getDay();const so=(fd===0?6:fd-1);
+  const dim=new Date(y,m+1,0).getDate();const dip=new Date(y,m,0).getDate();
+  const td=new Set(tasks.filter(t=>!t.done&&t.dueDate).map(t=>t.dueDate));
+  const today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  const cells=[];
+  for(let i=0;i<so;i++)cells.push({day:dip-so+1+i,other:true});
+  for(let i=1;i<=dim;i++){const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;cells.push({day:i,today:ds===today,hasEvent:td.has(ds)});}
+  for(let i=1;cells.length<42;i++)cells.push({day:i,other:true});
+  return(<div className="calendar-section">
+    <div className="calendar-month-header">
+      <div className="calendar-month">{mn[m]} <span>{y}</span></div>
+      <div className="calendar-nav">
+        <button className="calendar-nav-btn" onClick={()=>setMo(p=>p-1)}>‹</button>
+        <button className="calendar-nav-btn" onClick={()=>setMo(p=>p+1)}>›</button>
+      </div>
+    </div>
+    <div className="calendar-grid">
+      {dn.map(d=><div key={d} className="calendar-day-header">{d}</div>)}
+      {cells.map((c,i)=><div key={i} className={`calendar-day${c.today?' today':''}${c.other?' other-month':''}${c.hasEvent?' has-event':''}`}>{c.day}</div>)}
+    </div>
+  </div>);
+}
+
+function App(){
+  const [data,setData]=useState(loadData);
+  const [user,setUser]=useState(()=>{try{return JSON.parse(localStorage.getItem('da_user'));}catch{return null;}});
+  const [page,setPage]=useState('dashboard');
+  const [modal,setModal]=useState(null);
+  const [dragT,setDragT]=useState(null);
+  const [dragQ,setDragQ]=useState(null);
+  const [pf,setPf]=useState('all');
+
+  useEffect(()=>{saveData(data);},[data]);
+  const up=useCallback((k,fn)=>setData(p=>({...p,[k]:typeof fn==='function'?fn(p[k]):fn})),[]);
+
+  const login=u=>{setUser(u);localStorage.setItem('da_user',JSON.stringify(u));};
+  const logout=()=>{setUser(null);localStorage.removeItem('da_user');};
+
+  if(!user)return <AuthScreen onLogin={login}/>;
+
+  const {projects,tasks,docs,watches}=data;
+  const gP=id=>projects.find(p=>p.id===id);
+  const tInv=projects.reduce((s,p)=>s+p.investissement,0);
+  const tRev=projects.reduce((s,p)=>s+p.revenus,0);
+  const cA=watches.reduce((s,w)=>s+w.alerts.filter(a=>a.severity==='critical').length,0);
+  const uT=tasks.filter(t=>!t.done&&t.quadrant==='q1');
+
+  function TaskModal(){
+    const [t,sT]=useState('');const [pr,sPr]=useState(projects[0]?.id||'');const [q,sQ]=useState('q1');const [d,sD]=useState('');
+    return(<Modal title="Nouvelle tâche" onClose={()=>setModal(null)}>
+      <div className="form-group"><label className="form-label">Description</label><input value={t} onChange={e=>sT(e.target.value)} placeholder="Que faut-il faire ?" autoFocus/></div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}>
+        <div className="form-group"><label className="form-label">Projet</label><select value={pr} onChange={e=>sPr(e.target.value)}>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
+        <div className="form-group"><label className="form-label">Quadrant</label><select value={q} onChange={e=>sQ(e.target.value)}><option value="q1">🔴 Urgent & Important</option><option value="q2">🔵 Important</option><option value="q3">🟡 Urgent</option><option value="q4">⚪ Autre</option></select></div>
+      </div>
+      <div className="form-group"><label className="form-label">Échéance</label><input type="date" value={d} onChange={e=>sD(e.target.value)}/></div>
+      <div className="modal-actions">
+        <button className="section-action btn-outline" onClick={()=>setModal(null)}>Annuler</button>
+        <button className="section-action btn-green" onClick={()=>{if(!t.trim())return;up('tasks',p=>[...p,{id:'t'+Date.now(),text:t.trim(),project:pr,quadrant:q,done:false,dueDate:d}]);setModal(null);}}>Créer</button>
+      </div>
+    </Modal>);
+  }
+
+  function ProjectModal(){
+    const [n,sN]=useState('');const [d,sD]=useState('');const [c,sC]=useState('#667eea');
+    const cs=['#667eea','#f5576c','#4facfe','#43e97b','#fa709a','#a18cd1','#f093fb','#fbc2eb'];
+    return(<Modal title="Nouveau projet" onClose={()=>setModal(null)}>
+      <div className="form-group"><label className="form-label">Nom</label><input value={n} onChange={e=>sN(e.target.value)} placeholder="Nom du projet" autoFocus/></div>
+      <div className="form-group"><label className="form-label">Description</label><textarea value={d} onChange={e=>sD(e.target.value)} placeholder="Description courte" rows={2}/></div>
+      <div className="form-group"><label className="form-label">Couleur</label>
+        <div style={{display:'flex',gap:8}}>{cs.map(x=><div key={x} onClick={()=>sC(x)} style={{width:32,height:32,borderRadius:'50%',background:x,cursor:'pointer',border:c===x?'3px solid var(--text-dark)':'3px solid transparent',transition:'all 0.15s'}}/>)}</div>
+      </div>
+      <div className="modal-actions">
+        <button className="section-action btn-outline" onClick={()=>setModal(null)}>Annuler</button>
+        <button className="section-action btn-green" onClick={()=>{if(!n.trim())return;up('projects',p=>[...p,{id:n.toLowerCase().replace(/[^a-z0-9]/g,'-'),name:n.trim(),desc:d.trim(),color:c,status:'planning',investissement:0,revenus:0,roiTarget:100000}]);setModal(null);}}>Créer</button>
+      </div>
+    </Modal>);
+  }
+
+  function DocModal(){
+    const [n,sN]=useState('');const [pr,sPr]=useState(projects[0]?.id||'');const [t,sT]=useState('pdf');
+    return(<Modal title="Ajouter un document" onClose={()=>setModal(null)}>
+      <div className="form-group"><label className="form-label">Nom du fichier</label><input value={n} onChange={e=>sN(e.target.value)} placeholder="document.pdf" autoFocus/></div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}>
+        <div className="form-group"><label className="form-label">Projet</label><select value={pr} onChange={e=>sPr(e.target.value)}>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
+        <div className="form-group"><label className="form-label">Type</label><select value={t} onChange={e=>sT(e.target.value)}><option value="pdf">PDF</option><option value="docx">Word</option><option value="xlsx">Excel</option><option value="other">Autre</option></select></div>
+      </div>
+      <div className="modal-actions">
+        <button className="section-action btn-outline" onClick={()=>setModal(null)}>Annuler</button>
+        <button className="section-action btn-green" onClick={()=>{if(!n.trim())return;up('docs',p=>[...p,{id:'d'+Date.now(),name:n.trim(),project:pr,type:t,date:new Date().toISOString().slice(0,10),size:'—'}]);setModal(null);}}>Ajouter</button>
+      </div>
+    </Modal>);
+  }
+
+  // Drag
+  const onDS=id=>setDragT(id);
+  const onDO=(e,q)=>{e.preventDefault();setDragQ(q);};
+  const onDL=()=>setDragQ(null);
+  const onDr=q=>{if(dragT)up('tasks',p=>p.map(t=>t.id===dragT?{...t,quadrant:q}:t));setDragT(null);setDragQ(null);};
+
+  // Pages
+  function DashboardPage(){
+    return<>
+      <div className="section-header" style={{marginTop:0}}>
+        <div className="section-title">Mes Projets</div>
+        <button className="section-action btn-green" onClick={()=>setModal('project')}>Nouveau +</button>
+      </div>
+      <div className="project-cards-row">
+        {projects.map(p=>(
+          <div key={p.id} className="project-card" onClick={()=>setPage('projects')}>
+            <div className="project-card-cover" style={{background:GRADIENTS[p.id]||`linear-gradient(135deg,${p.color},${p.color}88)`}}>
+              <div className="cover-icon">{PICONS[p.id]||'📁'}</div>
+              <div className="status-dot" style={{background:p.status==='active'?'var(--green-500)':p.status==='critical'?'var(--red-500)':'var(--orange-400)'}}/>
+            </div>
+            <div className="project-card-body">
+              <div className="project-card-name">{p.name}</div>
+              <div className="project-card-meta">{tasks.filter(t=>t.project===p.id&&!t.done).length} tâches actives</div>
+              <div className="project-card-stats">
+                <div className="project-card-stat"><strong>{(p.investissement/1000).toFixed(0)}K€</strong> inv.</div>
+                <div className="project-card-stat" style={{color:p.revenus>0?'var(--green-600)':undefined}}><strong>{(p.revenus/1000).toFixed(0)}K€</strong> rev.</div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="bottom-grid" style={{marginTop:24}}>
+        <div className="info-card">
+          <div className="info-card-header"><div><div className="info-card-title">Suivi ROI</div><div className="info-card-sub">{projects.length} projets</div></div><span className="view-all" onClick={()=>setPage('roi')}>Voir tout →</span></div>
+          {projects.slice(0,4).map(p=>(
+            <div key={p.id} className="roi-item">
+              <div className="roi-thumb" style={{background:GRADIENTS[p.id]||p.color+'20'}}>{PICONS[p.id]||'📁'}</div>
+              <div className="roi-info"><div className="roi-name">{p.name}</div><div className="roi-sub">{p.investissement>0?(p.revenus/p.investissement*100).toFixed(0):0}% ROI</div></div>
+              <div className="roi-value mono" style={{color:p.revenus>p.investissement?'var(--green-600)':'var(--text-primary)'}}>{(p.revenus/1000).toFixed(0)}K€</div>
+              <div className="roi-arrow" onClick={()=>setPage('roi')}>›</div>
+            </div>
+          ))}
+        </div>
+        <div className="info-card">
+          <div className="info-card-header"><div className="info-card-title">Performance globale</div></div>
+          <div className="donut-container">
+            <DonutChart value={tInv>0?Math.round(tRev/tInv*100):0}/>
+            <div className="donut-legend">
+              <div className="donut-legend-item"><span className="label"><span className="donut-legend-dot" style={{background:'var(--green-500)'}}/> Revenus</span><span className="value">{(tRev/1000).toFixed(0)}K€</span></div>
+              <div className="donut-legend-item"><span className="label"><span className="donut-legend-dot" style={{background:'var(--border)'}}/> Investissement</span><span className="value">{(tInv/1000).toFixed(0)}K€</span></div>
+              <div className="donut-legend-item"><span className="label"><span className="donut-legend-dot" style={{background:'var(--orange-400)'}}/> Alertes</span><span className="value">{watches.flatMap(w=>w.alerts).length}</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>;
+  }
+
+  function MatrixPage(){
+    const ft=(pf==='all'?tasks:tasks.filter(t=>t.project===pf)).filter(t=>!t.done);
+    return<>
+      <div style={{display:'flex',gap:12,marginBottom:20,alignItems:'center',flexWrap:'wrap'}}>
+        <select value={pf} onChange={e=>setPf(e.target.value)} style={{width:'auto'}}><option value="all">Tous les projets</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
+        <button className="section-action btn-green btn-sm" onClick={()=>setModal('task')}>+ Tâche</button>
+      </div>
+      <div className="matrix-container">
+        {['q1','q2','q3','q4'].map(q=>{const qt=ft.filter(t=>t.quadrant===q);return(
+          <div key={q} className={`matrix-quadrant${dragQ===q?' drag-over':''}`} onDragOver={e=>onDO(e,q)} onDragLeave={onDL} onDrop={()=>onDr(q)}>
+            <div className="matrix-q-header">
+              <div className="matrix-q-label">
+                <div className="matrix-q-icon" style={{background:QM[q].bg}}>{QM[q].icon}</div>
+                <div><div className="matrix-q-title" style={{color:QM[q].color}}>{QM[q].label}</div><div className="matrix-q-sub">{QM[q].sub}</div></div>
+              </div>
+              <span className="matrix-count">{qt.length}</span>
+            </div>
+            {qt.map(t=>{const p=gP(t.project);return(
+              <div key={t.id} className={`task-item${dragT===t.id?' dragging':''}`} draggable onDragStart={()=>onDS(t.id)}>
+                <div className="task-checkbox" onClick={()=>up('tasks',pr=>pr.map(x=>x.id===t.id?{...x,done:true}:x))}/>
+                <div style={{flex:1}}>
+                  <div className="task-project-tag" style={{background:(p?.color||'#888')+'18',color:p?.color}}>{p?.name}</div>
+                  <div className="task-text">{t.text}</div>
+                  {t.dueDate&&<div className="task-due">📅 {t.dueDate}</div>}
+                </div>
+              </div>);})}
+            {qt.length===0&&<div style={{color:'var(--text-muted)',fontSize:12,padding:'20px 0',textAlign:'center'}}>Aucune tâche</div>}
+          </div>);})}
+      </div>
+    </>;
+  }
+
+  function ProjectsPage(){
+    return<>
+      <div style={{marginBottom:20}}><button className="section-action btn-green" onClick={()=>setModal('project')}>+ Nouveau projet</button></div>
+      <div className="project-cards-row">
+        {projects.map(p=>(
+          <div key={p.id} className="project-card">
+            <div className="project-card-cover" style={{background:GRADIENTS[p.id]||`linear-gradient(135deg,${p.color},${p.color}88)`}}>
+              <div className="cover-icon">{PICONS[p.id]||'📁'}</div>
+            </div>
+            <div className="project-card-body">
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:4}}>
+                <div className="project-card-name">{p.name}</div>
+                <select value={p.status} onChange={e=>up('projects',pr=>pr.map(x=>x.id===p.id?{...x,status:e.target.value}:x))} style={{width:'auto',fontSize:11,padding:'3px 8px',borderRadius:8}}><option value="active">Actif</option><option value="planning">Planifié</option><option value="paused">Pause</option><option value="critical">Critique</option></select>
+              </div>
+              <div className="project-card-meta" style={{marginBottom:10}}>{p.desc}</div>
+              <div className="project-card-stats">
+                <div className="project-card-stat"><strong>{tasks.filter(t=>t.project===p.id&&!t.done).length}</strong> tâches</div>
+                <div className="project-card-stat"><strong>{docs.filter(d=>d.project===p.id).length}</strong> docs</div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </>;
+  }
+
+  function ROIPage(){
+    return<>
+      <div className="kpi-row">
+        <div className="kpi-card"><div className="kpi-label">Investissement</div><div className="kpi-value">{(tInv/1000).toFixed(0)}K€</div></div>
+        <div className="kpi-card"><div className="kpi-label">Revenus</div><div className="kpi-value" style={{color:'var(--green-600)'}}>{(tRev/1000).toFixed(0)}K€</div></div>
+        <div className="kpi-card"><div className="kpi-label">ROI Global</div><div className="kpi-value" style={{color:tRev>=tInv?'var(--green-600)':'var(--orange-500)'}}>{tInv>0?(tRev/tInv*100).toFixed(0):0}%</div></div>
+        <div className="kpi-card"><div className="kpi-label">Objectif</div><div className="kpi-value">{(projects.reduce((s,p)=>s+p.roiTarget,0)/1000).toFixed(0)}K€</div></div>
+      </div>
+      <div className="roi-table-card"><table className="roi-table"><thead><tr><th>Projet</th><th>Statut</th><th>Invest.</th><th>Revenus</th><th>ROI</th><th>Progression</th><th>Objectif</th></tr></thead><tbody>
+        {projects.map(p=>{const roi=p.investissement>0?p.revenus/p.investissement*100:0;const prog=p.roiTarget>0?p.revenus/p.roiTarget*100:0;return(
+          <tr key={p.id}>
+            <td><div style={{display:'flex',alignItems:'center',gap:10}}><div className="color-dot" style={{background:p.color}}/><strong>{p.name}</strong></div></td>
+            <td><span className={`status-badge status-${p.status}`}>{p.status}</span></td>
+            <td><input type="number" value={p.investissement} onChange={e=>up('projects',pr=>pr.map(x=>x.id===p.id?{...x,investissement:+e.target.value}:x))} style={{width:90,textAlign:'right',padding:'4px 8px'}}/>€</td>
+            <td style={{color:'var(--green-600)'}}><input type="number" value={p.revenus} onChange={e=>up('projects',pr=>pr.map(x=>x.id===p.id?{...x,revenus:+e.target.value}:x))} style={{width:90,textAlign:'right',padding:'4px 8px'}}/>€</td>
+            <td className="mono" style={{fontWeight:700,color:roi>=100?'var(--green-600)':roi>0?'var(--orange-500)':'var(--text-muted)'}}>{roi.toFixed(0)}%</td>
+            <td><div className="roi-bar-bg"><div className="roi-bar-fill" style={{width:`${Math.min(prog,100)}%`,background:prog>=100?'var(--green-500)':prog>50?'var(--blue-500)':'var(--orange-400)'}}/></div><div style={{fontSize:11,color:'var(--text-muted)',marginTop:3}}>{prog.toFixed(0)}%</div></td>
+            <td><input type="number" value={p.roiTarget} onChange={e=>up('projects',pr=>pr.map(x=>x.id===p.id?{...x,roiTarget:+e.target.value}:x))} style={{width:90,textAlign:'right',padding:'4px 8px'}}/>€</td>
+          </tr>);})}
+      </tbody></table></div>
+    </>;
+  }
+
+  function DocsPage(){
+    return<>
+      <div style={{display:'flex',gap:12,marginBottom:20,alignItems:'center'}}>
+        <select value={pf} onChange={e=>setPf(e.target.value)} style={{width:'auto'}}><option value="all">Tous</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
+        <button className="section-action btn-green btn-sm" onClick={()=>setModal('doc')}>+ Document</button>
+      </div>
+      {docs.filter(d=>pf==='all'||d.project===pf).map(d=>(
+        <div key={d.id} className="doc-item">
+          <div className="doc-icon" style={{background:DOC_COLORS[d.type]||DOC_COLORS.other}}>{DOC_ICONS[d.type]||DOC_ICONS.other}</div>
+          <div className="doc-info"><div className="doc-name">{d.name}</div><div className="doc-meta"><span style={{color:gP(d.project)?.color}}>{gP(d.project)?.name}</span> · {d.date} · {d.size}</div></div>
+          <button className="section-action btn-outline btn-sm" style={{width:32,padding:6}}>{I.download}</button>
+          <button className="section-action btn-outline btn-sm" style={{width:32,padding:6}} onClick={()=>up('docs',p=>p.filter(x=>x.id!==d.id))}>{I.trash}</button>
+        </div>
+      ))}
+    </>;
+  }
+
+  function WatchesPage(){
+    return<>
+      <p style={{color:'var(--text-secondary)',fontSize:14,marginBottom:20,lineHeight:1.6}}>Les agents surveillent le web et les deadlines. Alertes critiques dans le briefing.</p>
+      <div className="watch-grid">
+        {watches.map(w=>{const p=gP(w.project);return(
+          <div key={w.id} className="watch-card">
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:12}}>
+              <div>
+                <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:6}}>
+                  <div className="pulse" style={{width:8,height:8,borderRadius:'50%',background:w.active?'var(--green-500)':'var(--orange-400)'}}/>
+                  <span style={{fontSize:12,fontWeight:600,color:w.active?'var(--green-600)':'var(--orange-500)'}}>{w.active?'Actif':'Pause'}</span>
+                </div>
+                <div style={{fontSize:11,fontWeight:700,color:p?.color,textTransform:'uppercase',letterSpacing:0.5}}>{p?.name}</div>
+              </div>
+              <div className={`toggle ${w.active?'on':'off'}`} onClick={()=>up('watches',ws=>ws.map(x=>x.id===w.id?{...x,active:!x.active}:x))}/>
+            </div>
+            <div style={{fontSize:14,fontWeight:600,marginBottom:8}}>{w.type==='web'?'🌐':'⏰'} {w.topic}</div>
+            <input value={w.topic} onChange={e=>up('watches',ws=>ws.map(x=>x.id===w.id?{...x,topic:e.target.value}:x))} style={{fontSize:12,padding:'6px 10px'}}/>
+            {w.alerts.length>0&&<div style={{marginTop:14,paddingTop:12,borderTop:'1px solid var(--border-light)'}}>
+              {w.alerts.map((a,i)=><div key={i} style={{display:'flex',alignItems:'flex-start',gap:8,padding:'6px 0',fontSize:12,color:'var(--text-secondary)'}}>
+                <div className={`alert-dot alert-${a.severity}`} style={{marginTop:5}}/><div><div>{a.text}</div><div style={{color:'var(--text-muted)',marginTop:2}}>{a.date}</div></div>
+              </div>)}
+            </div>}
+            <div style={{marginTop:12}}><button className="section-action btn-outline btn-sm" onClick={()=>up('watches',ws=>ws.filter(x=>x.id!==w.id))}>{I.trash} Supprimer</button></div>
+          </div>);})}
+      </div>
+    </>;
+  }
+
+  function BriefingPage(){
+    const now=new Date();const dn=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];const mn=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+    const crit=watches.flatMap(w=>w.alerts.filter(a=>a.severity==='critical').map(a=>({...a,project:w.project})));
+    const warn=watches.flatMap(w=>w.alerts.filter(a=>a.severity==='warning').map(a=>({...a,project:w.project})));
+    const d3=tasks.filter(t=>!t.done&&t.dueDate&&t.dueDate<=new Date(Date.now()+3*86400000).toISOString().slice(0,10)).sort((a,b)=>a.dueDate.localeCompare(b.dueDate));
+    return<>
+      <div className="briefing-hero">
+        <div className="date">{dn[now.getDay()]} {now.getDate()} {mn[now.getMonth()]} {now.getFullYear()}</div>
+        <h2>Bonjour {user.name} 👋</h2>
+        <p>Tu as <strong>{uT.length} tâches urgentes</strong>, <strong>{d3.length} échéances proches</strong> et <strong>{crit.length} alertes critiques</strong>.</p>
+      </div>
+      {crit.length>0&&<div className="briefing-section" style={{borderLeft:'4px solid var(--red-500)'}}>
+        <div className="briefing-section-title" style={{color:'var(--red-500)'}}>🚨 Alertes critiques</div>
+        {crit.map((a,i)=><div key={i} className="briefing-item"><div className="briefing-priority-bar" style={{background:'var(--red-500)'}}/><div><div style={{fontSize:14,fontWeight:500}}>{a.text}</div><div style={{fontSize:12,color:'var(--text-muted)',marginTop:2}}><span style={{color:gP(a.project)?.color}}>{gP(a.project)?.name}</span> · {a.date}</div></div></div>)}
+      </div>}
+      <div className="briefing-section">
+        <div className="briefing-section-title">🔴 Faire aujourd'hui</div>
+        {uT.length>0?uT.map(t=><div key={t.id} className="briefing-item"><div className="briefing-priority-bar" style={{background:'var(--red-400)'}}/><div style={{flex:1}}><div style={{fontSize:14}}>{t.text}</div><div style={{fontSize:12,color:'var(--text-muted)',marginTop:2}}><span style={{color:gP(t.project)?.color}}>{gP(t.project)?.name}</span>{t.dueDate&&<> · 📅 {t.dueDate}</>}</div></div>
+          <div onClick={()=>up('tasks',p=>p.map(x=>x.id===t.id?{...x,done:true}:x))} style={{cursor:'pointer',color:'var(--green-500)',width:20}}>{I.check}</div></div>)
+        :<div style={{color:'var(--text-muted)',fontSize:13,padding:8}}>Rien d'urgent 🎯</div>}
+      </div>
+      <div className="briefing-section">
+        <div className="briefing-section-title">📅 Échéances 3 jours</div>
+        {d3.length>0?d3.map(t=><div key={t.id} className="briefing-item"><div className="briefing-priority-bar" style={{background:'var(--orange-400)'}}/><div><div style={{fontSize:14}}>{t.text}</div><div style={{fontSize:12,color:'var(--text-muted)',marginTop:2}}><span style={{color:gP(t.project)?.color}}>{gP(t.project)?.name}</span> · 📅 {t.dueDate}</div></div></div>)
+        :<div style={{color:'var(--text-muted)',fontSize:13,padding:8}}>Pas d'échéance imminente</div>}
+      </div>
+      <div className="briefing-section">
+        <div className="briefing-section-title">📊 Synthèse projets</div>
+        {projects.map(p=>{const pt=tasks.filter(t=>t.project===p.id&&!t.done);const pq=pt.filter(t=>t.quadrant==='q1').length;return(
+          <div key={p.id} style={{display:'flex',alignItems:'center',gap:12,padding:'10px 0',borderBottom:'1px solid var(--border-light)'}}>
+            <div className="color-dot" style={{background:p.color}}/><div style={{flex:1,fontSize:14,fontWeight:600}}>{p.name}</div>
+            <span className={`status-badge status-${p.status}`} style={{fontSize:10}}>{p.status}</span>
+            <span style={{fontSize:12,color:'var(--text-muted)'}}>{pt.length} tâches</span>
+            {pq>0&&<span style={{background:'#fee2e2',color:'#b91c1c',fontSize:10,fontWeight:700,padding:'2px 8px',borderRadius:20}}>{pq} urgent</span>}
+          </div>);})}
+      </div>
+    </>;
+  }
+
+  const PG={
+    dashboard:{t:"Vue d'ensemble",s:'Tous vos projets en un coup d\'œil',C:DashboardPage},
+    matrix:{t:'Matrice Eisenhower',s:'Glissez-déposez pour prioriser',C:MatrixPage},
+    projects:{t:'Projets',s:'Gérez statuts et équipes',C:ProjectsPage},
+    roi:{t:'ROI & Finances',s:'Investissements, revenus, objectifs',C:ROIPage},
+    docs:{t:'Documents',s:'Fichiers centralisés par projet',C:DocsPage},
+    watches:{t:'Agents de veille',s:'Veille web & deadlines',C:WatchesPage},
+    briefing:{t:'Briefing quotidien',s:'Votre point du jour',C:BriefingPage},
+  };
+
+  const navItems=[
+    {id:'dashboard',label:'Dashboard',icon:I.dashboard},
+    {id:'matrix',label:'Eisenhower',icon:I.matrix},
+    {id:'projects',label:'Projets',icon:I.folder},
+    {id:'roi',label:'ROI',icon:I.chart},
+    {id:'docs',label:'Documents',icon:I.file},
+    {id:'watches',label:'Veille',icon:I.clock,badge:cA},
+    {id:'briefing',label:'Briefing',icon:I.bell},
+  ];
+
+  const pg=PG[page];const PC=pg?.C||DashboardPage;
+
+  return(
+    <div className="app-layout">
+      <aside className="sidebar">
+        <div className="sidebar-logo"><h1>D&A<span className="logo-accent">.</span></h1></div>
+        <nav className="sidebar-nav">
+          {navItems.map(n=>(
+            <div key={n.id} className={`nav-item${page===n.id?' active':''}`} onClick={()=>setPage(n.id)}>
+              {n.icon}<span>{n.label}</span>
+              {n.badge>0&&<span className="nav-badge">{n.badge}</span>}
+            </div>
+          ))}
+        </nav>
+        <div className="sidebar-promo">
+          <h4>ROI Tracker</h4>
+          <p>Invest: {(tInv/1000).toFixed(0)}K€<br/>Rev: {(tRev/1000).toFixed(0)}K€</p>
+          <div className="sidebar-promo-icon">📈</div>
+        </div>
+        <div className="sidebar-bottom">
+          <div className="nav-item" onClick={()=>{}}>{I.settings}<span>Paramètres</span></div>
+          <div className="nav-item" onClick={logout}>{I.logout}<span>Déconnexion</span></div>
+        </div>
+      </aside>
+      <main className="main-content">
+        <div className="page-greeting">
+          <h2>{page==='dashboard'?`Hello, ${user.name}`:pg?.t}<span className="pro-badge">Pro</span></h2>
+          <div className="greeting-sub">{page==='dashboard'?'Comment avancent les projets ?':pg?.s}</div>
+        </div>
+        <PC/>
+      </main>
+      <div className="right-panel">
+        <div className="user-profile">
+          <div className="user-avatar" style={{background:user.color}}>{user.initials}</div>
+          <div><div className="user-name">{user.name}</div><div className="user-role">{user.role}</div></div>
+        </div>
+        <Calendar tasks={tasks}/>
+        <div className="activity-section">
+          <div className="activity-section-title">Tâches du jour</div>
+          {uT.slice(0,3).map(t=>{const p=gP(t.project);return(
+            <div key={t.id} className="activity-item">
+              <div className="activity-icon" style={{background:(p?.color||'#888')+'18'}}>{PICONS[t.project]||'📋'}</div>
+              <div className="activity-info"><div className="activity-name">{t.text.length>30?t.text.slice(0,30)+'…':t.text}</div><div className="activity-time">{p?.name}</div></div>
+              <span className="activity-arrow">›</span>
+            </div>);})}
+          {uT.length===0&&<div style={{fontSize:13,color:'var(--text-muted)',padding:'12px 0'}}>Aucune tâche urgente</div>}
+        </div>
+        <div className="activity-section">
+          <div className="activity-section-title">Prochaines échéances</div>
+          {tasks.filter(t=>!t.done&&t.dueDate).sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).slice(0,4).map(t=>(
+            <div key={t.id} className="upcoming-item">
+              <div className="upcoming-date">{t.dueDate}</div>
+              <div className="upcoming-text">{t.text}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      {modal==='task'&&<TaskModal/>}
+      {modal==='project'&&<ProjectModal/>}
+      {modal==='doc'&&<DocModal/>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
